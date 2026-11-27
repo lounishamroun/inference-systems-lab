@@ -21,10 +21,10 @@ class inferenceEngine():
         assert model_name is not None,"No model name provided, please specify"
         model_response=""
         if model_name=="gpt2_tiny":
-            model=tinyGpt2()
+            model=tinyGpt2(kv_cache_enabled=True)
             model.loadWeights()
             model.model.eval()
-            model_response=model.GenerateResult(input_prompt=self.tokenized_body)
+            model_response=model.GenerateResult(tokenized_prompt=self.tokenized_body)
         
         return model_response
             

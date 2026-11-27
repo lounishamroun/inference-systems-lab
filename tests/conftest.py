@@ -4,6 +4,7 @@ from tiny_transformer.transfer_model_param import GPT2WeightLoader
 from tiny_transformer.block import TinyModel
 from model.tiny_gpt2 import tinyGpt2
 from transformers import AutoTokenizer,AutoModelForCausalLM
+from tiny_transformer.config import GPT2CustomConfig
 import torch
 
 @pytest.fixture(scope="session")
@@ -17,27 +18,23 @@ def reference_model(device):
     reference_model.eval()
     return reference_model
 
-@pytest.fixture(scope="session")
-def custom_config():
-    conf=tinyGpt2().config
-    return conf
+
 
 @pytest.fixture(scope="session")
 def custom_model(device):
-    custom_model=tinyGpt2()
-    custom_model.loadWeights()
-    custom_model.model.eval()
-    return custom_model.model.to(device)
+    custom_model=TinyModel(config=GPT2CustomConfig(),kv_cache_enabled=False)
+    custom_model.eval()
+    return custom_model.to(device)
     
+
 @pytest.fixture(scope="session")
-def json_prompt():
-    payload={"prompt": "My favorite italian food is","model_name":"gpt2_tiny"}
-    json_payload=json.dumps(payload)
-    return json_payload
+def custom_model_cache_enabled(device): #TO DO
+    pass  
+
 
 @pytest.fixture(scope="session")
 def raw_prompt():
-    raw_prompt="My favorite italian food is"
+    raw_prompt="I like sushi because"
     return raw_prompt
 
 @pytest.fixture(scope="session")
@@ -48,7 +45,7 @@ def tokenized_prompt(raw_prompt,device):
     ids = tokenizer(
         raw_prompt,
         return_tensors="pt",
-    )["input_ids"]
+    )["input_ids"] #shape torch.Size([1, 4]) | (B,T)
     
     return ids.to(device)
 

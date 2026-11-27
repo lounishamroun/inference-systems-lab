@@ -20,7 +20,7 @@ class modelName(str,Enum):
 @app.get("/model_info/{model_name}")
 async def model_info(model_name):
     if model_name==modelName.gpt2_tiny:
-        conf_file=tinyGpt2().config
+        conf_file=tinyGpt2(kv_cache_enabled=False).config
         return{           
             "model_dimension": conf_file.d_model,
             "num_heads": conf_file.n_heads,
@@ -32,6 +32,10 @@ async def model_info(model_name):
 """ 
 Receive str prompt  
 """
+
+@app.get("/health")
+def health():
+    return {"body":"alive","status_code":200}
     
 @app.post("/generate",response_class=StreamingResponse)
 async def send_prompt(
@@ -59,7 +63,7 @@ async def send_prompt(
     model_output=inference_engine.generate() #type torch.Tensor
     
     """DETOKENIZATION"""
-    
+    print(f'Here is model output shape:{model_output.shape}')
     response=tokenizer().TokenToWord(model_output)[0]
     
     assert isinstance(response,str),f"Expected type `str`, got {type(response)}"

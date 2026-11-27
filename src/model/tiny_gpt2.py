@@ -8,10 +8,11 @@ import torch
 
 
 class tinyGpt2():
-    def __init__(self) -> None:
+    def __init__(self,kv_cache_enabled) -> None:
         self.device="cuda:0" if torch.cuda.is_available() else "cpu"
         self.config=GPT2CustomConfig()
-        self.model=TinyModel(config=self.config)
+        self.kv_cache_enabled=kv_cache_enabled
+        self.model=TinyModel(config=self.config,kv_cache_enabled=kv_cache_enabled)
 
     def loadWeights(self):
         self.reference_model = AutoModelForCausalLM.from_pretrained("openai-community/gpt2")
@@ -19,41 +20,26 @@ class tinyGpt2():
         print('weights transferred')
     
     @torch.inference_mode()
-    def GenerateResult(self,input_prompt,n_turns=10,debug_mode=False):
-       
+    def GenerateResult(self,tokenized_prompt,n_turns=10):
         self.model.to(device=self.device)
-        assert isinstance(input_prompt,torch.Tensor),f'Got type: {type(input_prompt)}, expected type: torch.Tensor'
-        generated_ids=input_prompt
-        generated_ids=generated_ids.to(self.device)
-        
-        #model output 
-        # shape => [B,T,vocab_size]
-        init_logits = self.model(generated_ids) 
+        tokenized_prompt=tokenized_prompt.to(device=self.device)
+        assert isinstance(tokenized_prompt,torch.Tensor),f'Got type: {type(tokenized_prompt)}, expected type: torch.Tensor'
+        accumulated_output=tokenized_prompt
         
         for _ in range(n_turns):
             
-            #corresponding to the latest sequence position
-            # shape => [B,1,vocab_size]
-            next_token_logits = init_logits[:, -1, :] 
-            
-            
+            logits=self.model(accumulated_output)  
+            next_token_logits = logits[:, -1, :] 
             argmax_vocab_index = torch.argmax(
                 next_token_logits,
                 dim=-1,
-                keepdim=True,
-            )
-            
-            next_token_id=argmax_vocab_index
-
-            #generated_ids.shape => [B=1, T] | next_token_id.shape => [B=1,1] 
-            generated_ids = torch.cat(
-                [generated_ids, next_token_id],
-                dim=-1,
-            )
-            
-            init_logits=self.model(generated_ids) 
+                keepdim=True,)
         
-        if debug_mode==True:
-            return init_logits
+            print(f'argmax id:{argmax_vocab_index}')
             
-        return generated_ids
+            accumulated_output=torch.cat((accumulated_output,argmax_vocab_index),dim=1)
+        return accumulated_output
+
+        
+
+            

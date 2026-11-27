@@ -7,6 +7,12 @@ from src.api.server import app
 
 client = TestClient(app=app)
 
+"""
+def test_alive():
+    response=client.get("/health")
+    return response
+"""  #to do : liveness test
+    
 def test_user_request():
     response = client.post(
         "/generate",

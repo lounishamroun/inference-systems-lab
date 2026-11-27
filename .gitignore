@@ -9,3 +9,4 @@ sandbox.py
 .pytest_cache
 inference_systems_lab.egg-info
 features_progression.md
+logs/
