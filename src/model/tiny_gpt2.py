@@ -17,7 +17,6 @@ class tinyGpt2():
     def loadWeights(self):
         self.reference_model = AutoModelForCausalLM.from_pretrained("openai-community/gpt2")
         GPT2WeightLoader(reference_model=self.reference_model,custom_model=self.model,single_block=None).transfer_all()
-        print('weights transferred')
     
     @torch.inference_mode()
     def GenerateResult(self,tokenized_prompt,n_turns=10):

@@ -6,6 +6,8 @@ from model.tiny_gpt2 import tinyGpt2
 from transformers import AutoTokenizer,AutoModelForCausalLM
 from tiny_transformer.config import GPT2CustomConfig
 import torch
+from tiny_transformer import block
+
 
 @pytest.fixture(scope="session")
 def device():
@@ -49,7 +51,50 @@ def tokenized_prompt(raw_prompt,device):
     
     return ids.to(device)
 
+
+@pytest.fixture(scope="session")
+def reference_input_embeddings(tokenized_prompt, reference_model):
+    with torch.no_grad():
+        seq_length = tokenized_prompt.shape[1]
+
+        position_ids = torch.arange(
+            seq_length,
+            device=tokenized_prompt.device,
+        )
+
+        token_embeddings = reference_model.transformer.wte(tokenized_prompt)
+        position_embeddings = reference_model.transformer.wpe(position_ids)
+
+        embeddings = token_embeddings + position_embeddings
+
+    return embeddings
+
+@pytest.fixture(scope="session")
+def reference_block(reference_model):
+    reference_block = reference_model.transformer.h[0]
+    reference_block.eval()
+    return reference_block
+
 @pytest.fixture(scope="session")
 def n_turns():
     n_turns=6
     return n_turns
+
+@pytest.fixture(scope="session")
+def custom_block(device,reference_model):
+    custom_block=block.TinyDecoderBlock(config=GPT2CustomConfig(),kv_cache_enabled=False,layer_idx=0).to(device)
+    GPT2WeightLoader(reference_model=reference_model,custom_model=None,single_block=custom_block).cp_block_level_params(layer_idx=0)
+    custom_block.eval()
+    return custom_block
+
+@pytest.fixture(scope="session")
+def custom_attention_output(reference_input_embeddings,custom_block,reference_block):
+    with torch.inference_mode():
+        
+        normalized_input=reference_block.ln_1(
+                reference_input_embeddings
+            )
+
+        custom_attention=custom_block.attention(normalized_input)
+        
+    return custom_attention

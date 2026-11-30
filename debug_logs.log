@@ -1,0 +1,135 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/lounis/projects/inference-systems-lab/inference-systems-lab
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collected 1 item
+
+tests/test_model.py Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2821.10it/s]
+layer0
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer1
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer2
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer3
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer4
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer5
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer6
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer7
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer8
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer9
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer10
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+layer11
+qkv shape: torch.Size([1, 4, 2304]) reshape to B,T,3,d_model
+seq len:4
+enabled cache :False
+Q:torch.Size([1, 12, 4, 64]),K:torch.Size([1, 12, 4, 64])
+torch.Size([1, 12, 4, 4])
+max abs diff: 95.82502746582031
+mean abs diff: 54.03248596191406
+F
+
+=================================== FAILURES ===================================
+___________________________ test_matching_ref_model ____________________________
+
+custom_model = TinyModel(
+  (wte): Embedding(50257, 768)
+  (wpe): Embedding(1024, 768)
+  (h): ModuleList(
+    (0-11): 12 x TinyDecode..., eps=1e-05, elementwise_affine=True, bias=True)
+  (lm_head): Linear(in_features=768, out_features=50257, bias=False)
+)
+reference_model = GPT2LMHeadModel(
+  (transformer): GPT2Model(
+    (wte): Embedding(50257, 768)
+    (wpe): Embedding(1024, 768)
+    (dro...s=1e-05, elementwise_affine=True, bias=True)
+  )
+  (lm_head): Linear(in_features=768, out_features=50257, bias=False)
+)
+tokenized_prompt = tensor([[   40,   588, 36324,   780]], device='cuda:0')
+
+    @torch.inference_mode()
+    def test_matching_ref_model(custom_model,reference_model,tokenized_prompt):
+        expected = reference_model(
+            input_ids=tokenized_prompt,
+            use_cache=False,
+        ).logits
+    
+        GPT2WeightLoader(reference_model=reference_model,custom_model=custom_model,single_block=None).transfer_all()
+    
+        actual =custom_model(tokenized_prompt)
+        diff = (actual - expected).abs()
+    
+        print("max abs diff:", diff.max().item())
+        print("mean abs diff:", diff.mean().item())
+    
+>       torch.testing.assert_close(
+            actual,
+            expected,
+            rtol=1e-4,
+            atol=1e-4,
+        )
+E       AssertionError: Tensor-likes are not close!
+E       
+E       Mismatched elements: 201028 / 201028 (100.0%)
+E       Greatest absolute difference: 95.82502746582031 at index (0, 3, 31573) (up to 0.0001 allowed)
+E       Greatest relative difference: 0.8936399221420288 at index (0, 0, 11) (up to 0.0001 allowed)
+
+tests/test_model.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_model.py::test_matching_ref_model - AssertionError: Tensor-...
+============================== 1 failed in 2.80s ===============================

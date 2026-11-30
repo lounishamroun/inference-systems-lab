@@ -2,12 +2,11 @@ import pytest
 from model.tiny_gpt2 import tinyGpt2
 import torch
 from tiny_transformer.transfer_model_param import GPT2WeightLoader
+from tiny_transformer.config import GPT2CustomConfig
 
 
 @torch.inference_mode()
 def test_matching_ref_model(custom_model,reference_model,tokenized_prompt):
-    assert tokenized_prompt is not None
-    reference_model.eval()
     expected = reference_model(
         input_ids=tokenized_prompt,
         use_cache=False,
