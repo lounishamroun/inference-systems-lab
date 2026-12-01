@@ -7,6 +7,7 @@ from transformers import AutoTokenizer,AutoModelForCausalLM
 from tiny_transformer.config import GPT2CustomConfig
 import torch
 from tiny_transformer import block
+from src.model.tiny_gpt2 import tinyGpt2
 
 
 @pytest.fixture(scope="session")
@@ -33,6 +34,11 @@ def custom_model_kv_cache_enabled(device):
     custom_model.eval()
     return custom_model.to(device)
     
+
+@pytest.fixture(scope="session")
+def custom_model_wrapper_kv_cache_enabled():
+    custom_model_wrapper=tinyGpt2(kv_cache_enabled=True)
+    return custom_model_wrapper
 
 @pytest.fixture(scope="session")
 def custom_model_cache_enabled(device): #TO DO
