@@ -33,10 +33,11 @@ class tinyGpt2():
                 next_token_logits,
                 dim=-1,
                 keepdim=True,)
-        
-            print(f'argmax id:{argmax_vocab_index}')
             
             accumulated_output=torch.cat((accumulated_output,argmax_vocab_index),dim=1)
+        
+        self.model=TinyModel(config=self.config,kv_cache_enabled=self.kv_cache_enabled)
+        
         return accumulated_output
 
         

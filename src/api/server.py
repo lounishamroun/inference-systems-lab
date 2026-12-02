@@ -63,7 +63,6 @@ async def send_prompt(
     model_output=inference_engine.generate() #type torch.Tensor
     
     """DETOKENIZATION"""
-    print(f'Here is model output shape:{model_output.shape}')
     response=tokenizer().TokenToWord(model_output)[0]
     
     assert isinstance(response,str),f"Expected type `str`, got {type(response)}"
