@@ -14,7 +14,7 @@ from src.model.tiny_gpt2 import tinyGpt2
 def device():
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def reference_model(device):
     reference_model = AutoModelForCausalLM.from_pretrained("openai-community/gpt2")
     reference_model = reference_model.to(device)
@@ -22,13 +22,13 @@ def reference_model(device):
     return reference_model
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def custom_model(device):
     custom_model=TinyModel(config=GPT2CustomConfig(),kv_cache_enabled=False)
     custom_model.eval()
     return custom_model.to(device)
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def custom_model_kv_cache_enabled(device):
     custom_model=TinyModel(config=GPT2CustomConfig(),kv_cache_enabled=True)
     custom_model.eval()
