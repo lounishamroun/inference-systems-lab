@@ -24,14 +24,14 @@ def kv_cache_benchmark():
     t0 = benchmark.Timer(
     stmt='non_kv_cached_model.GenerateResult(tokenized_prompt, n_turns)',
     setup='from src.model.tiny_gpt2 import tinyGpt2; non_kv_cached_model=tinyGpt2(kv_cache_enabled=False)',
-    globals={'tokenized_prompt': tokenized_prompt,"n_turns":3})
-    non_kv_cached_benchmark=t0.timeit(100)
+    globals={'tokenized_prompt': tokenized_prompt,"n_turns":20})
+    non_kv_cached_benchmark=t0.timeit(30)
 
     t1 = benchmark.Timer(
     stmt='kv_cached_model.GenerateResult(tokenized_prompt, n_turns)',
     setup='from src.model.tiny_gpt2 import tinyGpt2; kv_cached_model=tinyGpt2(kv_cache_enabled=True)',
-    globals={'tokenized_prompt': tokenized_prompt,"n_turns":3})
-    kv_cached_benchmark=t1.timeit(100)
+    globals={'tokenized_prompt': tokenized_prompt,"n_turns":20})
+    kv_cached_benchmark=t1.timeit(30)
     
     print(f"Non kv cached: {non_kv_cached_benchmark} vs kv cached: {kv_cached_benchmark}")
     
