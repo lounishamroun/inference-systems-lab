@@ -17,6 +17,10 @@ class tinyGpt2():
     def loadWeights(self):
         self.reference_model = AutoModelForCausalLM.from_pretrained("openai-community/gpt2")
         GPT2WeightLoader(reference_model=self.reference_model,custom_model=self.model,single_block=None).transfer_all()
+        
+    def kvCacheTeardown(self):
+        for i in range(self.config.num_layers):
+            self.model.h[i].attention_module.clear_cache()
     
     @torch.inference_mode()
     def GenerateResult(self,tokenized_prompt,n_turns=10):
@@ -36,7 +40,7 @@ class tinyGpt2():
             
             accumulated_output=torch.cat((accumulated_output,argmax_vocab_index),dim=1)
         
-        self.model=TinyModel(config=self.config,kv_cache_enabled=self.kv_cache_enabled)
+        self.kvCacheTeardown()
         
         return accumulated_output
 
