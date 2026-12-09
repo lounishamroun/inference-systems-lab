@@ -16,24 +16,56 @@ def generate_token(raw_token="I like pizza because"):
     ids=ids.to("cuda")
     return ids
 
-def kv_cache_benchmark():
-    assert torch.cuda.is_available()==True
-    
-    tokenized_prompt=generate_token()
-    """non kv cached model - benchmark"""
-    t0 = benchmark.Timer(
-    stmt='non_kv_cached_model.GenerateResult(tokenized_prompt, n_turns)',
-    setup='from src.model.tiny_gpt2 import tinyGpt2; non_kv_cached_model=tinyGpt2(kv_cache_enabled=False)',
-    globals={'tokenized_prompt': tokenized_prompt,"n_turns":20})
-    non_kv_cached_benchmark=t0.timeit(30)
+def kv_cache_benchmark_large_sequence():
+    assert torch.cuda.is_available()
 
+    tokenized_prompt = generate_token()
+    n_turns = 30
+
+    non_kv_cached_model = tinyGpt2(kv_cache_enabled=False)
+    non_kv_cached_model.loadWeights()
+
+    # Initialize the optimized model
+    kv_cached_model = tinyGpt2(kv_cache_enabled=True)
+    kv_cached_model.model.load_state_dict(
+        non_kv_cached_model.model.state_dict()
+    )
+
+    non_kv_cached_model.model.eval()
+    kv_cached_model.model.eval()
+
+    # Baseline benchmark
+    t0 = benchmark.Timer(
+        stmt="model.GenerateResult(tokenized_prompt, n_turns)",
+        globals={
+            "model": non_kv_cached_model,
+            "tokenized_prompt": tokenized_prompt,
+            "n_turns": n_turns
+        }
+    )
+
+    # KV cache benchmark
     t1 = benchmark.Timer(
-    stmt='kv_cached_model.GenerateResult(tokenized_prompt, n_turns)',
-    setup='from src.model.tiny_gpt2 import tinyGpt2; kv_cached_model=tinyGpt2(kv_cache_enabled=True)',
-    globals={'tokenized_prompt': tokenized_prompt,"n_turns":20})
-    kv_cached_benchmark=t1.timeit(30)
+        stmt="model.GenerateResult(tokenized_prompt, n_turns)",
+        globals={
+            "model": kv_cached_model,
+            "tokenized_prompt": tokenized_prompt,
+            "n_turns": n_turns
+        }
+    )
+
+    baseline = t0.blocked_autorange(min_run_time=5)
+    optimized = t1.blocked_autorange(min_run_time=5)
+
+    print(baseline)
+    print(optimized)
+
+    print(f"Speedup: {baseline.median / optimized.median:.2f}x")
     
-    print(f"Non kv cached: {non_kv_cached_benchmark} vs kv cached: {kv_cached_benchmark}")
+def kv_cache_benchmark_ttft():
+    pass
+    
     
 if __name__=="__main__":
-    kv_cache_benchmark()
+    kv_cache_benchmark_large_sequence()
+    #kv_cache_benchmark_ttft()
