@@ -39,6 +39,10 @@ class tinyGpt2():
                 keepdim=True,)
             
             accumulated_output=torch.cat((accumulated_output,argmax_vocab_index),dim=1)
+            
+            if argmax_vocab_index.item() == self.config.eos_token_id:
+                print("end of sequence reached") #TO DO convert into logging for perf matters
+                break
         
         self.kvCacheTeardown()
         
